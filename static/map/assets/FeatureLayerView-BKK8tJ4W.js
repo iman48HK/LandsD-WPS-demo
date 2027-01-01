@@ -1,0 +1,1 @@
+import{t}from"./FeatureLikeLayerView-tdKH4K0E.js";var e=class extends t{constructor(){super(...arguments),this.layer=null}};export{e as t};

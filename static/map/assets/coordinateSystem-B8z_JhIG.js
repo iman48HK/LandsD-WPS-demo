@@ -1,0 +1,1 @@
+import{CE as e,EE as t,YS as n}from"./index-DSy7FOMn.js";import"./boundedPlane-CvG--P-Z.js";import"./sphere-B5o2-PZ_.js";function r(t,r){return t?n(r):r.isGeographic?e.PlateCarree:r}t(),t();export{r as t};

@@ -1,0 +1,1 @@
+import{mM as e}from"./index-DSy7FOMn.js";import{t}from"./OperatorGeneralize-CwSesvQ8.js";var n=new t;function r(e,t,r){return n.execute(e,t,r,null)}function i(t,r,i){let a=n.executeMany(new e(t),r,i,null);return Array.from(a)}export{r as execute,i as t};

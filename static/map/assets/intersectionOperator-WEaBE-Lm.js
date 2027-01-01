@@ -1,0 +1,1 @@
+import{a,i,o,t}from"./index-DSy7FOMn.js";import{execute as r,supportsCurves as e}from"./operatorIntersection-Dg4kcipM.js";function n(e,n){let s=a(e);return o(r(i(e),i(n),t(s)),s)}e();export{n as intersectionExecute};

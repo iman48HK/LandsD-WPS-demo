@@ -1,0 +1,1 @@
+import{nj as e}from"./index-DSy7FOMn.js";async function t(t,n){return(await e(t,{responseType:`image`,...n})).data}export{t};

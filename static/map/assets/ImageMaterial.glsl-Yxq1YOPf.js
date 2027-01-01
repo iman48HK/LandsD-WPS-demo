@@ -1,0 +1,1 @@
+import"./VertexColor.glsl-im8q6mVW.js";import"./getEmissions.glsl-4X_cX-zu.js";import"./NoParameters-ZDc3QXO4.js";import"./doublePrecisionUtils-BwRV2RrS.js";export{n as ImageMaterialPassParameters,r as build}from"./editingTools-DjBsnZHz.js";

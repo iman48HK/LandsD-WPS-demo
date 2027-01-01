@@ -1,0 +1,1 @@
+import{t}from"./rolldown-runtime-P3Pd_6ND.js";import{a,i,rA as r}from"./index-DSy7FOMn.js";var n=t({lengthExecute:()=>e});function e(t,n={}){let{unit:e}=n,o=i(t).calculateLength2D();if(o&&e){let i=a(t);o=r(o,i,e)}return o}export{n,e as t};

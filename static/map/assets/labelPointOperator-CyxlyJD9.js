@@ -1,0 +1,1 @@
+import{execute as e,t}from"./operatorLabelPoint-6WO26baG.js";import{a,i,n}from"./index-DSy7FOMn.js";function r(t){return n(e(i(t)),a(t))}t();export{r as labelPointExecute};

@@ -1,0 +1,1 @@
+import{UA as e,m as t,rA as n,u as r}from"./index-DSy7FOMn.js";function i(e,i={}){let{unit:a}=i,o=t(e).calculateLength2D(),s=r(e);return o&&a&&s&&(o=n(o,s,a)),o}function a(t,n={}){return e(`json.lengthOperator`,`execute`,`lengthExecute`),i(t,n)}export{a as execute,i as lengthExecute};

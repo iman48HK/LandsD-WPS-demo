@@ -1,0 +1,1 @@
+import{U as e,Vt as t,Wt as n,et as r}from"./index-DSy7FOMn.js";var i=class{supportsCurves(){return!0}getOperatorType(){return 1}execute(e,n,r,i,a){return t(e,n,r,i,a)}isValidDE9IM(e){return n(e)===0}accelerateGeometry(t,n,r){return e(t,n,r)}canAccelerateGeometry(e){return r(e)}};export{i as OperatorRelate};

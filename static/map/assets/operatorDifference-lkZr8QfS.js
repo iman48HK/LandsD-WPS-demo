@@ -1,0 +1,1 @@
+import{Pt as e}from"./index-DSy7FOMn.js";var t=new e;function n(e,n,r){return t.execute(e,n,r,null)}function r(){return t.supportsCurves()}export{n as execute,r as t};

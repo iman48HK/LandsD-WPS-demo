@@ -1,0 +1,1 @@
+import{n}from"./OperatorDistance-BGez1sW8.js";import{a,i,rA as r}from"./index-DSy7FOMn.js";var e=new n;function t(n,t,o={}){let{unit:s}=o,c=e.execute(i(n),i(t),null);if(c&&s){let i=a(n);c=r(c,i,s)}return c}e.supportsCurves();export{t};

@@ -1,0 +1,1050 @@
+.basebutton {
+	border-radius: 5px; 
+	background-color: #4c87d4; 
+	color: #ffffff;
+	height: 30px; 
+	width:30px;
+}
+
+button {
+	border: 0;
+	background-color: #ffffff;
+}
+
+.png-con:hover{
+	filter: brightness(1) invert(1)
+}
+
+.png-location:hover{
+	filter: brightness(1) invert(1)
+}
+.png-cancel:hover{
+	filter: brightness(1) invert(1)
+}
+
+.png-con{
+	height:25px; 
+	width:25px;
+}
+
+.png-location{
+	height:30px; 
+	width:30px;
+	padding: 4px;
+}
+
+.png-cancel{
+	height:15px; 
+	width:15px;
+}
+
+.measurementmodebutton {
+	border-radius: 5px;
+	background-color: #7a1010;
+	color: #ffffff;
+	height: 30px;
+	width: 30px;
+}
+
+
+/* ----------- upload file css ----------- */
+
+#myToolbar {
+    bottom: 20px;
+    width: 180px;
+    background: #4c87d4; /* 與藍色系統一 */
+    color: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+   
+}
+
+.upload-hint {
+    font-size: 14px;
+}
+
+.tool-btn {
+    width: 100%;
+    margin: 5px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.help-btn {
+    position: absolute;       /* ← anchored inside #myToolbar */
+    top: 10px;
+    right: 6px;
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 50%;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.help-btn:hover {
+    transform: scale(1.25);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.submit-btn { background: #3e713d; color: white; }
+.delete-btn { background: #7a1010; color: white; }
+.action-btn { background: white; color: #3498db; }
+
+.separator {
+    display: flex;
+	font-size: 14px;
+    align-items: center; /* 垂直置中 */
+    text-align: center;
+    color: #ffffff;      /* 文字顏色 */
+    margin: 5px 0;      /* 上下間距 */
+}
+
+.separator::before,
+.separator::after {
+    content: "";
+    flex: 1;             /* 讓線條延伸填滿 */
+    border-bottom: 2px solid rgba(255, 255, 255, 0.5); /* 線條顏色與粗細 */
+}
+
+.separator:not(:empty)::before {
+    margin-right: 10px;  /* 文字左側間距 */
+}
+
+.separator:not(:empty)::after {
+    margin-left: 10px;   /* 文字右側間距 */
+}
+
+ 
+
+
+  /* ----------- upload file css end ----------- */
+
+  /* 外層容器 */
+.panel-container {
+	display: flex;
+	flex-direction: column; /* 垂直排列 */
+	align-items: flex-end;    /* 置中對齊 */
+	gap: 10px;              /* 按鈕組與面板之間的距離 */
+  }
+
+  /* 繪圖按鈕容器 */
+#sketch-tools-vertical {
+	display: flex;
+	flex-direction: column; /* 令按鈕打直 */
+	width: 30px;            /* 跟隨面板寬度 */
+	gap: 5px;               /* 按鈕之間的間距 */
+  }
+
+  /* panel 背景/空白區唔攔截 map click */
+#upload-container,
+#myToolbar {
+  pointer-events: none;
+}
+
+#dropZone {
+    pointer-events: all;  /* Enable drag-drop on entire area */
+    position: relative;
+}
+
+/* Re-enable pointer events for all interactive children */
+#dropZone button,
+#dropZone input,
+#dropZone .upload-hint,
+#dropZone .tool-section,
+#dropZone .separator {
+    pointer-events: all;
+}
+
+/* Optional: visual feedback on drag over */
+#dropZone.drag-over #myToolbar {
+    background-color: #abceff;
+}
+
+/* Keep the dashed outline on dropZone */
+#dropZone.drag-over {
+    outline: 4px dashed #4c87d4;
+    border-radius: 8px;
+    outline-offset: -4px;
+}
+
+/* 只讓真正可互動元素照常接收 click */
+#upload-container button,
+#upload-container input {
+  pointer-events: auto;
+}
+
+  /* 繪圖按鈕樣式 */
+  .sketch-btn {
+	background: #4c87d4;
+	padding: 4px;
+	cursor: pointer;
+	border-radius: 5px;
+	display: flex;
+	align-items: center;
+	color: #ffffff;
+  }
+
+  .sketch-btn:hover {
+	background-color: #f5f5f5;
+  }
+
+  /* 1. 統一所有按鈕的外框大小 */
+  .basebutton-sk.esri-widget--button {
+    width: 32px !important;
+    height: 32px !important;
+    background-color: #4a90e2; /* 原始藍色背景 */
+    color: white;             /* 原始 esri-icon 顏色 (白色) */
+    border: none;
+	border-radius: 5px;
+    transition: all 0.2s ease; /* 增加平滑過渡效果 */
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 2. 統一內部圖片 (PNG) 的大小，使其視覺上與 esri-icon 一致 */
+.png-con-sk {
+    width: 22px;              /* 調整此數值以匹配 undo/redo 的視覺大小 */
+    height: 22px;
+    object-fit: contain;      /* 確保圖片不變形 */
+    filter: brightness(0) invert(1); /* 如果圖片是黑色的，這行會將它轉為白色 */
+}
+
+/* --- 關鍵：Hover 效果 (指住時變色) --- */
+.basebutton-sk.esri-widget--button:hover {
+    background-color: white !important; /* 背景變白色 */
+    color: black !important;             /* esri-icon (undo/redo) 變黑色 */
+}
+
+/* --- 關鍵：Hover 時圖片 (PNG) 變色 --- */
+.basebutton-sk.esri-widget--button:hover .png-con-sk {
+    /* 移除之前的反轉濾鏡，讓圖片回到原本的黑色 (或者強制設為黑色) */
+    filter: brightness(0); 
+}
+
+/* 3. 確保 undo/redo 類別的字體大小一致 */
+.basebutton-sk[class*="esri-icon"] {
+    font-size: 18px !important; /* 強制字型圖示大小 */
+    line-height: 32px;
+}
+
+/* 4. 垂直容器排列 (靠右) */
+#sketch-tools-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+
+/* search type UI */
+.searchdiv{
+	width: 300px;
+	border-radius: 8px;
+}
+.searchmain{
+	border: 3px solid #4c87d4;
+	overflow: hidden;
+	border-radius: 0px 0px 8px 8px;
+	width: 300px;
+}
+.searchlotresult{
+	background-color: #4c87d4;
+	font-size: 16px;
+	border: 2px solid white;
+	font-family: 'Roboto';
+	border-radius: 8px 8px 8px 8px;
+	text-align: center;
+	line-height: 25px;
+	color:white;
+	width: 300px;
+	padding-top: 5px;
+	min-height: 60px;
+	max-height: max-content;
+}
+.lotresultcopy {
+	border-radius: 5px;
+	background-color: #ffffff;
+	color: #4c87d4;
+	height: 25px;
+	width: 25px;
+	margin-top: 5px;
+	margin-right: 15px;
+	margin-bottom: 10px;
+}
+.searchtype{
+	background-color: #4c87d4;
+	border: 2px solid white;
+	width: 300px;
+	border-radius: 10px;
+}
+.searchlotandhkgc{
+	background-color: #4c87d4;
+	border: 2px solid white;
+	width: 300px;
+	border-radius: 0px 0px 10px 10px;
+}
+.searchtypetext{
+	font-size: 16px;
+	font-family: 'Roboto';
+	color: white;
+	padding: 10px 1em;
+	border: 1px solid white;
+}
+.searchtypetext:hover{
+	color: #4c87d4;
+	background-color: white;
+}
+.searchlottext{
+	font-size: 16px;
+	font-family: 'Roboto';
+	padding-top: 10px;
+	padding-bottom: 15px;
+	padding-left: 10px;
+	padding-right: 10px;
+	border: 1px solid white;
+	color: white;
+	
+}
+.searchtitle{
+	background-color: #4c87d4;
+	font-size: 16px;
+	font-family: 'Roboto';
+	border-radius: 8px 8px 0px 0px;
+	height: 35px;
+	text-align: center;
+	line-height: 38px;
+	color:white;
+	width: 100%;
+}
+.hkgcbutton {
+	display: block;
+	margin-top: 10px;
+	margin-left: auto;
+	margin-right: 5px;
+	border-radius: 5px; 
+	color: #4c87d4; 
+	background-color: #ffffff;
+	height: 25px; 
+	width:25px;
+}
+.lotclearbutton {
+	display: block;
+	margin-top: 10px;
+	margin-left: auto;
+	margin-right: 5px;
+	border-radius: 5px; 
+	color: #4c87d4; 
+	background-color: #ffffff;
+	height: 25px; 
+	width: 45px;
+}
+
+/* popup css */
+.popupheader {
+	background-color: #4c87d4;
+	color: white;
+	font-family: 'Roboto';
+	font-size: 16px;
+	font-weight: bold;
+	padding: 5px;
+	text-align: center;
+}
+
+.popuplistheaderui {
+	
+	font-family: 'Roboto';
+	 font-size: 18px;
+	  align-items: center;
+	  height: 40px;
+	  display: flex;
+	  justify-content: center;
+	  border: 2px solid #4c87d4;
+	  border-top: none;
+	  border-bottom: none;
+}
+
+.popuplistcontentui {
+	display: block;
+	overflow: auto;
+	border: 2px solid #4c87d4;
+	border-top: none;
+	border-bottom: none;
+	max-height: 200px;
+	background-color: white;
+	padding: 10px;
+}
+
+.popuplistbackbtnui {
+	height: 40px;
+	width: 250px;
+	background-color: white;
+	padding: 10px;
+	cursor: pointer;
+	font-family: 'Roboto';
+	font-size: 14px;
+	color: #4c87d4;
+}
+
+.popuplistbackdivui {
+	align-items: center;
+	display: flex;
+	justify-content: center;
+	border: 2px solid #4c87d4;
+	border-top: none;
+	border-radius: 0px 0px 10px 10px;
+}
+
+.popuplistbackbtnui:hover{
+	color: #4c87d4;
+	background-color: rgb(232, 232, 232);
+}
+
+
+.popuplistitem {
+	font-family: 'Roboto';
+	font-size: 14px;
+	padding: 10px;
+	cursor: pointer;
+	border: 1px solid #4c87d4;
+	border-radius: 8px;
+	margin-bottom: 8px;
+}
+
+.popuplistitem:hover{
+	color: #4c87d4;
+	background-color: rgb(232, 232, 232);
+}
+
+img.popuptable {
+	border-radius: 50%;
+	height: 60px;
+	width: 60px;
+}
+
+.table-users {
+	border: 1px solid #4c87d4;
+	border-radius: 10px;
+	box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+	width: 300px;
+	background-color: white;
+}
+
+.popupcontent {
+	display: block;
+	overflow: auto;
+	border: 2px solid #4c87d4;
+	border-top: none;
+	border-bottom: none;
+	max-height: 280px;
+}
+
+.popupcontentbottom {
+	display: block;
+	overflow: auto;
+	border: 2px solid #4c87d4;
+	border-top: none;
+	max-height: 300px;
+	padding-bottom: 5px;
+	border-radius: 0px 0px 10px 10px;
+}
+
+ table.popuptable {
+	width: calc(100% - 20px); 
+    table-layout: fixed; /* 強制固定比例，不會被文字撐開 */
+    border-collapse: collapse;
+	font-size: 14px; 
+	margin: 10px;
+}
+
+ table.popuptable td,
+ table.popuptable th {
+	padding: 7px 4px; /* 增加垂直間距 */
+    vertical-align: top;
+    line-height: 1.3;
+    word-break: break-word; /* 避免長文字溢出 */
+}
+
+/* 左側標題欄位 */
+table.popuptable td:first-child {
+    width: 55%; /* 調整左側標題寬度 */
+    color: #555; /* 稍微淡一點的顏色，模擬 Feature 效果 */
+    font-weight: normal;
+}
+
+/* 右側資料欄位 */
+table.popuptable td:last-child {
+    width: 45%;
+    color: #000;
+}
+
+::-webkit-scrollbar {
+	width: 5px;
+}
+::-webkit-scrollbar-track{
+	background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb{
+	background: #4c87d4;
+}
+
+
+ table.popuptable tr:nth-child(2n+1) {
+	background-color: #CEE9FF;
+	text-align: left;
+}
+
+.popuplisbutton {
+	width:60px;
+	display: block;
+	margin: auto;
+}
+
+.popuplisbuttondisable{
+	width:60px;
+	display: block;
+	margin: auto;
+	opacity: 0.4;
+}
+
+.popupgirsbuttondisable{
+	width:80px;
+	display: block;
+	margin: auto;
+	opacity: 0.4;
+}
+
+.popupbuttonbg {
+	width:80px;
+}
+
+.popupbuttonbg:hover{
+	color: #4c87d4;
+	background-color: rgb(232, 232, 232);
+}
+
+.popupgirsbutton {
+	width:80px;
+	display: block;
+	margin: auto;
+}
+
+.popupclosetd {
+	padding-left: 60px;
+}
+
+
+.popupclosebutton {
+	width:40px;
+	display: block;
+	margin: auto;
+}
+.popupcloseimgui {
+	width:20px;
+	display: block;
+	margin: auto;
+	padding: 5px;
+}
+
+.popupbutton {
+	width: 300px;
+	padding-left: 10px;
+	padding-right: 10px;
+	padding-top: 5px;
+	padding-bottom: 5px;
+	background-color: white;
+
+	border: 2px solid #4c87d4;
+	border-bottom: none;
+}
+
+.popupbottombutton {
+	width: 300px;
+	padding-left: 10px;
+	padding-right: 10px;
+	padding-top: 5px;
+	padding-bottom: 5px;
+	background-color: white;
+
+	border-radius: 0px 0px 10px 10px;
+	border: 2px solid #4c87d4;
+	border-top: none;
+}
+
+
+
+/* panel css */
+.jspanelhidden {
+	visibility:hidden;
+}
+
+/* --------- Lot search copy result css start ---------- */
+#snackbar,
+#snackbarError ,
+#snackbarLotSearch {
+	visibility: hidden;
+	min-width: 200px;
+	margin-left: -125px;
+	background-color: #4c87d4;
+	color: #fff;
+	font-size: 16px;
+	text-align: center;
+	border-radius: 8px;
+	border: 3px solid white;
+	padding: 12px;
+	position: fixed;
+	z-index: 1;
+	left: 50%;
+	bottom: 30px;
+}
+
+
+/* Show the snackbar when clicking on a button (class added with JavaScript) */
+.show {
+	visibility: visible !important;
+	/* Show the snackbar */
+
+	/* Add animation: Take 0.5 seconds to fade in and out the snackbar.
+However, delay the fade out process for 2.5 seconds */
+	-webkit-animation:
+		fadein 0.5s,
+		fadeout 0.5s 2.5s;
+	animation:
+		fadein 0.5s,
+		fadeout 0.5s 2.5s;
+}
+
+/* Animations to fade the snackbar in and out */
+@-webkit-keyframes fadein {
+	from {
+		bottom: 0;
+		opacity: 0;
+	}
+
+	to {
+		bottom: 30px;
+		opacity: 1;
+	}
+}
+
+@keyframes fadein {
+	from {
+		bottom: 0;
+		opacity: 0;
+	}
+
+	to {
+		bottom: 30px;
+		opacity: 1;
+	}
+}
+
+@-webkit-keyframes fadeout {
+	from {
+		bottom: 30px;
+		opacity: 1;
+	}
+
+	to {
+		bottom: 0;
+		opacity: 0;
+	}
+}
+
+@keyframes fadeout {
+	from {
+		bottom: 30px;
+		opacity: 1;
+	}
+
+	to {
+		bottom: 0;
+		opacity: 0;
+	}
+}
+
+/* ----------- Lot search copy result css end ----------- */
+
+
+/* --------- check overlap result css start ---------- */
+
+
+#snackbar-check-overlap-result {
+    visibility: hidden;
+    min-width: 250px;      /* 比原本的寬一點，或根據需求調整 */
+    background-color: #4c87d4; /* 換個顏色區分，例如深灰色或原本的藍色 */
+    color: #fff;
+    font-size: 16px;
+    text-align: center;
+    border-radius: 8px;
+    border: 3px solid white;
+    padding: 12px;
+    position: fixed;
+    z-index: 1000;         /* 確保層級夠高 */
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%); 
+}
+
+/* 新的顯示 Class，避免與 .show 衝突 */
+.overlapCheckshow {
+    visibility: visible !important;
+    animation: fadeinCenter 0.5s, fadeoutCenter 0.5s 3.5s;
+}
+
+/* 重新命名 Keyframes 避免與舊動畫邏輯打架 */
+@keyframes fadeinCenter {
+    from { opacity: 0; transform: translate(-50%, -40%); } /* 從下方一點點浮上來 */
+    to { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+@keyframes fadeoutCenter {
+    from { opacity: 1; transform: translate(-50%, -50%); }
+    to { opacity: 0; transform: translate(-50%, -40%); }
+}
+
+/* 容器樣式 */
+#results-container {
+    font-family: Arial, sans-serif;
+    padding: 10px;
+}
+
+
+
+/* 層級行：同一行顯示不同大小 */
+.hierarchy-row {
+	padding: 1px; /* 縮小底部 padding，讓清單靠上 */
+    border: none !important;
+	background: transparent !important;
+}
+
+/* 第一層：大標題 */
+.top-header {
+	display: flex;
+    align-items: center;
+    justify-content: space-between;  /* ✅ 左右分開 */
+    margin-bottom: 6px;
+}
+
+.top-layer {
+	font-size: 18px;       /* 放大字體 */
+    font-weight: 800;      /* 極粗體 */
+    color: #1a1a1a;        /* 使用接近全黑的深色 */
+    display: flex;
+	font-weight: bold;
+    align-items: center;
+    gap: 7px;
+}
+
+/* 第二層：中標題 */
+.sub-layer {
+	font-size: 14px;       /* 縮小字體，與大 Title 拉開差距 */
+    color: #4c87d4;        /* 使用灰藍色，減少視覺重量 */
+	background: #f0f2f5;   /* 加入淺灰色背景 */
+    padding: 2px 10px;
+    border-radius: 5px;
+	font-weight: bold;
+    margin-left: 32px;     /* 與副標題對齊 */
+	margin-top: 10px;
+    display: inline-block;
+    width: fit-content;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    letter-spacing: 0.5px;
+}
+
+
+/* 第三層：具體編號/詳細資料 */
+.sub-sub-layer {
+	font-size: 14px;       /* 縮小字體，與大 Title 拉開差距 */
+    color: #888;        /* 使用灰藍色，減少視覺重量 */
+	background: #f0ebeb;   /* 加入淺灰色背景 */
+    padding: 2px 10px;
+    border-radius: 5px;
+	font-weight: bold;
+    margin-left: 32px;     /* 與副標題對齊 */
+	margin-top: 10px;
+    display: inline-block;
+    width: fit-content;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    letter-spacing: 0.5px;
+}
+
+/* 描述文字樣式 */
+.description-row {
+	padding: 10px;
+    display: flex;
+    gap: 10px;
+	margin-left: 30px;
+    padding-left: 5px;
+	background: transparent !important;
+}
+
+.result-item-wrapper {
+    margin: 15px;      /* 關鍵：讓上下左右產生間隔 */
+    padding: 10px;          /* 內部留白 */
+    border-radius: 10px;    /* 圓角 */
+    background-color: #fff; /* 預設白色背景 */
+    
+    /* 核心：立體陰影效果 */
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5); 
+    
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 1px solid rgba(0, 0, 0, 0.03); /* 極淺的邊框增加精緻感 */
+}
+
+
+
+.result-item-wrapper:hover {
+    transform: translateY(-5px); /* 輕微向上浮起 */
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2); /* 陰影加深加廣 */
+}
+
+.dot-icon {
+    font-size: 18px;
+    color: #333;
+}
+
+.description-text {
+    font-size: 13px;
+    line-height: 1.4;
+    color: #222;
+    margin: 0;
+    text-transform: uppercase; /* 符合你圖中的全大寫風格 */
+}
+
+.divider {
+    border: 0;
+    border-top: 3px solid #ff0000;
+    margin: 10px 0;
+}
+
+/* 容器佈局：垂直置中但稍微偏上 */
+.jspanel-custom-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+	border-radius: 10px;
+    padding: 0 20px 10px 20px; /* 底部稍微縮小，視覺上文字會往上提 */
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.jspanel-msg-text {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+    text-align: center;
+    color: #333;
+}
+
+/* 按鈕群組佈局 */
+.jspanel-btn-group {
+    display: flex;
+    gap: 15px; /* 按鈕之間的間距 */
+}
+
+/* 共用按鈕樣式 */
+.panel-btn {
+    padding: 8px 25px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+}
+
+.btn-submit {
+    background-color: #4c87d4;
+    color: white;
+}
+
+.btn-submit:hover { background-color: #3b6fb3; }
+
+.btn-cancel {
+    background-color: #e0e0e0;
+    color: #666;
+}
+
+.btn-cancel:hover { background-color: #d0d0d0; }
+
+
+/* Toggle Switch */
+.toggle-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    gap: 5px;
+    flex-shrink: 0;  /* 不縮小 */
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+}
+
+.toggle-track {
+    width: 52px;
+    height: 26px;
+    background-color: #9E9E9E;
+    border-radius: 13px;
+    position: relative;
+    transition: background-color 0.3s;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.toggle-track.is-on {
+    background-color: #4CAF50;
+}
+
+.toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+}
+
+.toggle-track.is-on .toggle-thumb {
+    transform: translateX(26px);
+}
+
+
+
+.toggle-track.is-on {
+    color: #4CAF50;
+}
+
+/* --------- check overlap result css end ---------- */
+
+/* --------- checking overlap loading css start ---------- */
+
+#loadingOverlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(255, 255, 255, 0.4); /* 背景更淡一點 */
+    backdrop-filter: blur(4px); /* 讓地圖模糊，增加「正在運算」的感覺 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000; /* 高於原本的 snackbar */
+    cursor: wait;
+}
+
+.loader-container {
+    text-align: center;
+}
+
+
+/* HTML: <div class="loader"></div> */
+.loader-spinner {
+	display: inline-grid;
+	width: 80px;
+	aspect-ratio: 2;
+	box-shadow: 0 5px #574951;
+	overflow: hidden;
+  }
+  .loader-spinner:before,
+  .loader-spinner:after {
+	content: "";
+	grid-area: 1/1;
+	margin: 0 25%;
+	background: #4c87d4;
+	clip-path: polygon(97.55% 65.45%,50% 100%,2.45% 65.45%,20.61% 9.55%,79.39% 9.55%);
+	transform-origin: bottom;
+	animation: 
+	  l8-0 .5s linear infinite,
+	  l8-1  4s steps(8) infinite;
+  }
+  .loader-spinner:after {
+	animation-direction: reverse;
+	animation-delay: 0s, -1.5s;
+  }
+  @keyframes l8-0 {
+	0%{rotate: -36deg}
+	to{rotate:  36deg}
+  }
+  @keyframes l8-1 {
+	0%{translate: -232% 0}
+	to{translate:  232% 0}
+  }
+
+
+  /* HTML: <div class="loader"></div> */
+.loader-text {
+	--w:10ch;
+	font-weight: bold;
+	font-family: monospace;
+	font-size: 25px;
+	line-height: 1.4em;
+	letter-spacing: var(--w);
+	width: var(--w);
+	overflow: hidden;
+	white-space: nowrap;
+	color: #0000;
+	text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000;
+	animation: l20 2s infinite linear;
+  }
+  .loader-text:before {
+	content:"checking...";
+  }
+  
+  @keyframes l20 {
+	9.09% {text-shadow: 
+		  calc( 0*var(--w)) -10px #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	18.18% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) -10px #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	27.27% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) -10px #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	36.36% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) -10px #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	45.45% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) -10px #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	54.54% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) -10px #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	63.63% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) -10px #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	72.72% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) -10px #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) 0 #000}
+	81.81% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) -10px #000,calc(-9*var(--w)) 0 #000}
+	90.90% {text-shadow: 
+		  calc( 0*var(--w)) 0 #000,calc(-1*var(--w)) 0 #000,calc(-2*var(--w)) 0 #000,calc(-3*var(--w)) 0 #000,calc(-4*var(--w)) 0 #000, 
+		  calc(-5*var(--w)) 0 #000,calc(-6*var(--w)) 0 #000,calc(-7*var(--w)) 0 #000,calc(-8*var(--w)) 0 #000,calc(-9*var(--w)) -10px #000}
+  }
+
+/* --------- checking overlap css end ---------- */
+
+
+/* ------------------  checking list css (only for demo) ------------------------------------- */
+

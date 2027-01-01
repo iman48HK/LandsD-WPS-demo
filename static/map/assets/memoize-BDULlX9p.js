@@ -1,0 +1,1 @@
+function e(e){let t,n=[],r,i=!1;return function(...a){return i&&t===this&&function(e,t){if(e.length!==t.length)return!1;for(let n=0;n<e.length;++n)if(e[n]!==t[n])return!1;return!0}(a,n)||(r=e.apply(this,a),t=this,n=a,i=!0),r}}export{e as t};

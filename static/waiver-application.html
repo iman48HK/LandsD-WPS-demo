@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="noindex,nofollow" name="robots"/><meta content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>WPS · LAO-002 demonstration</title><link rel="stylesheet" href="styles.css?v=aim83-inq9"></head><body class="public-form"><header class="public-header"><img alt="Lands Department" src="assets/landsd-logo.svg"/><nav aria-label="Language"><a href="#inquiry" i18ntext="inquiry"></a><button type="button" class="lang-switch" data-lang="en">Eng</button><button type="button" class="lang-switch" data-lang="tc">繁</button><button type="button" class="lang-switch" data-lang="sc">简</button></nav></header><p id="portal-error" role="alert"></p><section hidden="" id="maintenance" class="public-maintenance" role="status"><h1 id="maintenance-title"></h1><p id="maintenance-copy"></p></section><section hidden="" id="receipt"></section><main class="tpl-page" id="main">
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="noindex,nofollow" name="robots"/><meta content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'self'; form-action 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>WPS · LAO-002 demonstration</title><link rel="stylesheet" href="styles.css?v=footer1"></head><body class="public-form"><header class="public-header"><img alt="Lands Department" src="assets/landsd-logo.svg"/><nav aria-label="Language"><a href="#inquiry" i18ntext="inquiry"></a><button type="button" class="lang-switch" data-lang="en">Eng</button><button type="button" class="lang-switch" data-lang="tc">繁</button><button type="button" class="lang-switch" data-lang="sc">简</button></nav></header><p id="portal-error" role="alert"></p><section hidden="" id="maintenance" class="public-maintenance" role="status"><h1 id="maintenance-title"></h1><p id="maintenance-copy"></p></section><section hidden="" id="receipt"></section><main class="tpl-page" id="main">
 <section class="p-2">
 <h1 i18ntext="title"></h1>
 <form id="formv" name="formv" novalidate="">
@@ -151,20 +151,6 @@
 </div>
 </div>
 </div>
-<div class="buttonsWrapper">
-<div class="form-group row mt-5">
-<div class="col-lg-12">
-<div class="float-right">
-<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
-<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
-</div>
-</div>
-</div>
-</div>
-<div class="formNo">
-<span i18ntext="formNoLabel"></span>:
-            <span i18ntext="formNo"></span>
-</div>
 </div>
 <!-- Part 2 -->
 <div class="mobileTab d-block d-lg-none">
@@ -176,10 +162,15 @@
 <h3 i18ntext="part2Title"></h3>
 <div class="form-group row">
 <label class="col-lg-3 col-form-label" for="lotNo" i18ntext="labelLotNo"></label>
-<div class="col-lg-9 d-flex">
+<div class="col-lg-9">
+<div class="lotPickRow">
 <div class="w-100 position-relative">
-<input class="form-control" i18ntext="placeHolderLotNo" id="lotNo" maxlength="100" name="lotNo" required="" type="text"/>
-<span class="text-danger requireDot">*</span>
+<input class="form-control" i18ntext="placeHolderLotNo" id="lotNo" maxlength="300" name="lotNo" readonly="" required="" type="text"/>
+</div>
+<button class="btn" id="clearLots" type="button" disabled="" i18ntext="clearLots"></button>
+<span class="text-danger requireDot lotRequireDot">*</span>
+</div>
+<p class="fieldRemark" i18ntext="lotNoRemark"></p>
 </div>
 </div>
 </div>
@@ -217,12 +208,12 @@
 </select>
 <span class="text-danger requireDot">*</span>
 </div>
+<p class="fieldRemark" i18ntext="dloRemark"></p>
 </div>
 </div>
 <div class="form-group hideInPreview">
 <div class="mapAreaContainerShow" id="mapAreaContainer">
-<div class="shadow" id="map-area"><button aria-label="Select location on Hong Kong map" id="map-pick" type="button"><img alt="Hong Kong map" src="assets/hong-kong-map.svg"/><span hidden="" id="map-pin">📍</span></button><small><a href="https://commons.wikimedia.org/wiki/File:China_Hong_Kong_location_map.svg" rel="noopener" target="_blank">Map: Wikimedia Commons · Maximilian Dörrbecker (Chumwa) and contributors </a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> · Unmodified map</small><p i18ntext="demoMap"></p></div>
-<div class="landsdlogo" id="landsdlogo"></div>
+<div class="shadow" id="map-area"><iframe id="lot-map" src="map/index.html?lang=en" title="Lot selection map" loading="eager"></iframe><p class="fieldRemark" id="mapStatus" role="status" i18ntext="mapLoading"></p><p class="fieldRemark" i18ntext="demoMap"></p></div>
 </div>
 </div>
 <div class="form-group row">
@@ -368,21 +359,6 @@
 </div>
 </div>
 </div>
-<div class="buttonsWrapper">
-<div class="form-group row mt-5">
-<div class="col-lg-12">
-<div class="float-right">
-<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
-<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
-</div>
-</div>
-</div>
-</div>
-<div class="formNo">
-<span i18ntext="formNoLabel"></span>:
-            <span i18ntext="formNo"></span>
-</div>
-</div>
 <!-- Part 3 -->
 <div class="mobileTab d-block d-lg-none">
 <b i18ntext="part3"></b><br/>
@@ -449,20 +425,6 @@
 </div>
 </div>
 </div>
-<div class="buttonsWrapper">
-<div class="form-group row mt-5">
-<div class="col-lg-12">
-<div class="float-right">
-<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
-<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
-</div>
-</div>
-</div>
-</div>
-<div class="formNo">
-<span i18ntext="formNoLabel"></span>:
-            <span i18ntext="formNo"></span>
-</div>
 </div>
 <!-- Part 4 -->
 <div class="mobileTab d-block d-lg-none">
@@ -488,20 +450,6 @@
 </div>
 </div>
 </div>
-</div>
-<div class="buttonsWrapper">
-<div class="form-group row mt-5">
-<div class="col-lg-12">
-<div class="float-right">
-<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
-<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
-</div>
-</div>
-</div>
-</div>
-<div class="formNo">
-<span i18ntext="formNoLabel"></span>:
-            <span i18ntext="formNo"></span>
 </div>
 </div>
 <!-- Part 5 -->
@@ -535,27 +483,16 @@
 </div>
 </div>
 </div>
-<div class="buttonsWrapper">
-<div class="form-group row mt-5">
-<div class="col-lg-12">
-<div class="float-right">
-<button class="btn btn-primary mr-2" i18ntext="previous" name="previousButton" type="button"></button>
-<button class="btn btn-primary mr-2" i18ntext="submit" name="submitForm" type="button"></button>
 </div>
+<div class="formFooter">
+<button class="btn" i18ntext="resetAll" name="resetAll" type="reset"></button>
+<div class="formNo"><span i18ntext="formNoLabel"></span>: <span i18ntext="formNo"></span></div>
+<div class="mandatoryNote"><span class="text-danger">*</span><span i18ntext="mandatory"></span></div>
+<div class="footerNav">
+<button class="btn btn-primary" i18ntext="previous" name="previousButton" type="button"></button>
+<button class="btn btn-primary" i18ntext="next" name="nextButton" type="button"></button>
+<button class="btn btn-primary" hidden="" i18ntext="submit" name="submitForm" type="button"></button>
 </div>
-</div>
-</div>
-<div class="formNo">
-<span i18ntext="formNoLabel"></span>:
-            <span i18ntext="formNo"></span>
-</div>
-</div>
-<div class="form-group row">
-<label class="col-lg-12 col-form-label-sm"><span class="text-danger">*</span><span i18ntext="mandatory"></span></label>
-<br/>
-</div>
-<div class="buttonsWrapper">
-<button class="btn btn-primary mr-2" i18ntext="resetAll" name="resetAll" type="reset"></button>
 </div>
 </div>
 <div id="information">
@@ -577,4 +514,4 @@
 <section class="inquiry-block"><h2>{{t.withdrawTitle}}</h2><p>{{canWithdraw?t.withdrawHelp:t.withdrawBlocked}}</p><p role="status" v-if="withdrawNotice">{{t[withdrawNotice]}}</p><form v-if="canWithdraw" @submit.prevent="withdrawApplication" class="subform"><label>{{t.withdrawReason}}<textarea v-model="withdrawReason" maxlength="500" rows="3" required></textarea></label><label class="inline-check"><input type="checkbox" v-model="withdrawConfirm" required> {{t.withdrawConfirm}}</label><button class="secondary" :disabled="!withdrawConfirm">{{t.withdrawSubmit}}</button></form></section>
 <section class="inquiry-block"><h2>{{t.downloadsTitle}}</h2><p>{{t.inquiryLocked}}</p><h3>Your submission</h3><ul class="downloads"><li v-for="file in submittedFiles"><a :href="file.href" :download="file.name">{{t.download}} {{file.name}}</a></li></ul><p v-if="!submittedFiles.length">No submitted files.</p><h3>Waiver processing</h3><ul class="downloads"><li v-for="doc in processingDownloads" :key="doc.id"><a :href="doc.content" :download="doc.name" @click="downloadIssued(doc)">{{t.download}} {{doc.name}}</a> · {{doc.kind||'Issued document'}} · {{doc.caseId}} · v{{doc.version}}</li></ul><p v-if="!processingDownloads.length">No processing documents are available yet.</p><h3>Waiver execution</h3><ul class="downloads"><li v-for="doc in executionDownloads" :key="doc.id"><a :href="doc.content" :download="doc.name" @click="downloadIssued(doc)">{{t.download}} {{doc.name}}</a> · {{doc.kind||'Issued document'}} · {{doc.caseId}} · v{{doc.version}}</li></ul><p v-if="!executionDownloads.length">No execution documents are available yet.</p></section>
 </div>
-</section><p class="error" role="alert" v-if="error">{{t[error]}}</p></div><script src="vendor/vue.global.prod.js"></script><script src="lao002-labels.js?v=aim82-inquiry"></script><script src="public-store.js?v=aim83-inq1"></script><script src="waiver-demo.js?v=aim83-inq2"></script><script src="lao002-form.js?v=aim83-publish2"></script><script src="select-ui.js?v=aim82-dropdown"></script><script src="public-guidance.js?v=aim79-20261214-r1"></script></body></html>
+</section><p class="error" role="alert" v-if="error">{{t[error]}}</p></div><script src="vendor/vue.global.prod.js"></script><script src="lao002-labels.js?v=aim82-inquiry"></script><script src="public-store.js?v=map1"></script><script src="waiver-demo.js?v=aim83-inq2"></script><script src="lao002-form.js?v=footer1"></script><script src="select-ui.js?v=aim82-dropdown"></script><script src="public-guidance.js?v=aim79-20261214-r1"></script></body></html>

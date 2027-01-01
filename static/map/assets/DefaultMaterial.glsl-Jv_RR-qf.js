@@ -1,0 +1,1 @@
+export{a as build}from"./DefaultMaterial-GnOUBbef.js";import"./VertexColor.glsl-im8q6mVW.js";import"./getEmissions.glsl-4X_cX-zu.js";import"./GLTextureMaterial-GbZeWz89.js";import"./doublePrecisionUtils-BwRV2RrS.js";

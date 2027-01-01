@@ -1,0 +1,1 @@
+import{CE as e,MS as r,gS as n}from"./index-DSy7FOMn.js";import{t}from"./projectPointToVector-D-ZidRC1.js";import{t as i}from"./dehydratedPoint-B3iX4ubX.js";function a(e,i,a,s){return i==null||s==null||e.length<2?!1:n(i,s)?r(e,i,0,a,s,0,1):(o.x=e[0],o.y=e[1],o.z=e[2],o.spatialReference=i,t(o,a,s))}var o=i(0,0,0,e.WGS84);export{a as t};

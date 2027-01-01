@@ -83,7 +83,7 @@ async function quota(p){
 async function form(p,width){
  await p.setViewportSize({width,height:940})
  await p.goto(url+'/waiver-application.html')
- const next=()=>p.locator('.tabActive [name=nextButton]').click()
+ const next=()=>p.locator('[name=nextButton]').click()
  const verifyPart=async n=>{
   assert.equal(await p.locator('.selected input').getAttribute('id'),'tab'+n)
   assert.equal(await p.locator('.selected label').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)')
@@ -102,7 +102,7 @@ async function form(p,width){
  }
  await next()
  await verifyPart(2)
- await p.fill('#lotNo','DEMO LOT')
+ await p.evaluate(()=>window.WpsLotMap.select('DEMO LOT','Islands'))
  await p.fill('#propertyAddress1','Sample Address')
  await p.selectOption('#leaseRestriction',{label:'Other restrictions'})
  await p.fill('#otherRestrictions','Sample')
@@ -113,7 +113,7 @@ async function form(p,width){
  await p.fill('#sqM','100')
  await p.selectOption('#waiverApplicationAreaType',{label:'Site Area'})
  await p.selectOption('#proposedUse',{label:'Office'})
- await p.click('#map-pick')
+ await p.locator('#lot-map').waitFor()
  await next()
  await verifyPart(3)
  await p.locator('.tabNext').scrollIntoViewIfNeeded()

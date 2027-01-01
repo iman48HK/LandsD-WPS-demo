@@ -1,0 +1,1 @@
+import{Du as e,Eu as i,Tu as n,nj as r}from"./index-DSy7FOMn.js";import{t}from"./EditUnitIdentifiersResult-BAC-wrGp.js";async function a(a,o,s){let c=e(a),l={...o.toJSON(),f:`json`},u=n({...c.query,...l}),d=i(u,{...s,method:`post`,authMode:`no-prompt`}),f=`${c.path}/unitIdentifiers/resize`,{data:p}=await r(f,d);return t.fromJSON(p)}export{a as resize};

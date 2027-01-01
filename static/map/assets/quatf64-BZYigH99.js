@@ -1,0 +1,1 @@
+function e(){return[0,0,0,1]}function t(e){return[e[0],e[1],e[2],e[3]]}var n=e();Object.freeze(Object.defineProperty({__proto__:null,IDENTITY:n,clone:t,create:e,fromValues:function(e,t,n,r){return[e,t,n,r]}},Symbol.toStringTag,{value:`Module`}));export{n,t as r,e as t};

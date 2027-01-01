@@ -1,0 +1,1 @@
+import{Ot as e,mt as t}from"./index-DSy7FOMn.js";var n=class extends e{getOperatorType(){return 2}execute(e,n,r,i){return t(e,n,r,3,i)}};export{n as OperatorEquals};

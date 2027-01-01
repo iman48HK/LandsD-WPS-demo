@@ -1,0 +1,1 @@
+import{t}from"./rolldown-runtime-P3Pd_6ND.js";import{Ot as e,mt as n}from"./index-DSy7FOMn.js";var r=t({OperatorIntersects:()=>i}),i=class extends e{getOperatorType(){return 4}execute(t,e,r,i){return!n(t,e,r,4,i)}};export{i as n,r as t};

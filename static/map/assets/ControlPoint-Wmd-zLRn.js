@@ -1,0 +1,1 @@
+import{IO as e,JD as t,nO as n,pE as r,rO as i}from"./index-DSy7FOMn.js";var a=class extends t{constructor(e){super(e),this.sourcePoint=null,this.mapPoint=null}};e([n()],a.prototype,`sourcePoint`,void 0),e([n({type:r})],a.prototype,`mapPoint`,void 0),a=e([i(`esri.layers.support.ControlPoint`)],a);export{a as t};

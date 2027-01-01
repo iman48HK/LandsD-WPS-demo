@@ -1,0 +1,1 @@
+import{HT as e,Hk as r,a,i,o}from"./index-DSy7FOMn.js";import{execute as n,t}from"./operatorDensify-VHO22DDD.js";function s(t,s,c={}){let{maxAngleInDegrees:l=0,maxDeviation:u=0,unit:d}=c,f=a(t);return d&&(s=r(s,d,f),u&&=r(u,d,f)),o(n(i(t),s,u,e(l)),f)}t();export{s as densifyExecute};

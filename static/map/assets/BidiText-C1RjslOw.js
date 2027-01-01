@@ -1,0 +1,1 @@
+import{t}from"./BidiEngine-D77Yfg3Z.js";var e=new t;function n(t,n=!0){if(!e.hasBidiChar(t))return[t,!1,{...e}];let r=e.checkContextual(t),i;i=r===`rtl`?`IDNNN`:`ICNNN`;let a=n?`VLYSN`:`VLYNN`;return[e.bidiTransform(t,i,a),!0,{...e}]}export{n as t};

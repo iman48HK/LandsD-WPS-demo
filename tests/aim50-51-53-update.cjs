@@ -7,12 +7,12 @@ try{
  const p=await ctx.newPage();await p.goto(base+'/waiver-application.html');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await p.locator('#prefillBtn').click();await p.getByRole('button',{name:'Next',exact:true}).click();
- await p.locator('#lotNo').fill('DEMO LOT 53');await p.locator('#propertyAddress1').fill('FICTIONAL TEST SITE');
+ await p.locator('#propertyAddress1').fill('FICTIONAL TEST SITE');
  await p.locator('#leaseRestriction').selectOption({label:'Other restrictions'});await p.locator('#otherRestrictions').fill('Demo restriction');await p.locator('#containedIn').selectOption({label:'Special Condition of New Grant'});await p.locator('#specialConditionNo').fill('11');await p.locator('#conditionsOf').fill('123');
  await p.locator('#waiverApplicationArea').selectOption({label:'Portion of the Lot'});await p.locator('#sqM').fill('123.45');await p.locator('#waiverApplicationAreaType').selectOption({label:'Site Area'});await p.locator('#proposedUse').selectOption({label:'Office'});
  await p.getByRole('button',{name:'Next',exact:true}).click();assert.equal(await p.locator('.tab2').isVisible(),true);
- await p.locator('#map-pick').click({position:{x:20,y:20}});assert.equal(await p.locator('#district').inputValue(),'ISLANDS');
- await p.locator('#map-pick').click({position:{x:200,y:150}});assert.equal(await p.locator('#district').inputValue(),'ISLANDS');
+ await p.locator('#lot-map').waitFor();await p.evaluate(()=>window.WpsLotMap.select('DEMO LOT 53','District Lands Office, Islands',{type:'Point',coordinates:[113.94,22.28]}));assert.equal(await p.locator('#district').inputValue(),'ISLANDS');assert.equal(await p.locator('#lotNo').inputValue(),'DEMO LOT 53');
+ await p.locator('#clearLots').click();assert.equal(await p.locator('#district').inputValue(),'');await p.evaluate(()=>window.WpsLotMap.select('DEMO LOT 53','Islands',{type:'Point',coordinates:[113.94,22.28]}));assert.equal(await p.locator('#district').inputValue(),'ISLANDS');
  await p.locator('[data-lang=tc]').click();assert.equal(await p.locator('#sqM').inputValue(),'123.45');await p.getByRole('heading',{name:'豁免書個案適用申請表格',exact:true}).waitFor();await p.locator('[data-lang=sc]').click();await p.getByRole('heading',{name:'豁免书个案适用申请表格',exact:true}).waitFor();await p.locator('[data-lang=en]').click();
  await p.getByRole('button',{name:'Next',exact:true}).click();await p.getByRole('button',{name:'Next',exact:true}).click();assert.equal(await p.locator('.tab3').isVisible(),true);
  await p.locator('[data-sample=documentA]').click();await p.locator('#documentDType').selectOption({label:'Site Plans'});await p.locator('[data-sample=documentD]').click();await p.getByRole('button',{name:'Next',exact:true}).click();await p.locator('#declare_notice').check();await p.getByRole('button',{name:'Next',exact:true}).click();await p.locator('#ownerSignatureStatus').check();await p.getByRole('button',{name:'Submit',exact:true}).click();await p.getByRole('button',{name:'Confirm and Submit',exact:true}).click();

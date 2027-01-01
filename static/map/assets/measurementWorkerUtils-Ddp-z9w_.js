@@ -1,0 +1,1 @@
+import{kA as e,vA as t}from"./index-DSy7FOMn.js";function n(n){return e(n)||t(n)?0:1}export{n as t};
