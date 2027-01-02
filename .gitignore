@@ -2,5 +2,8 @@
 __pycache__/
 *.pyc
 data/feedback.sqlite3
+feedback.sqlite3
 map-widget/node_modules/
 data/templates/merged/
+data/valuation-files/
+data/valuation-notes/

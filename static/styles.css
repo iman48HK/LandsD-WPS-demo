@@ -125,6 +125,7 @@ p{line-height:1.6}
 button{cursor:pointer;border:1px solid #cbd9d4;background:#fff;padding:10px 14px;font-weight:700;font-size:16px;border-radius:4px;color:var(--brand)}
 input,select,textarea{border:1px solid #bdcec7;background:white;width:100%;min-width:0;font-size:16px;color:#272d30;border-color:#cbd2d8;border-radius:8px;padding:11px 14px;min-height:46px}
 input[type=checkbox]{width:17px;height:17px;accent-color:#176454;flex-shrink:0;min-height:0}
+input[type=radio]{width:18px;height:18px;min-width:18px;min-height:18px;padding:0;border:0;border-radius:50%;background:transparent;accent-color:#176454;flex-shrink:0}
 label{display:block;line-height:1.7;font-size:16px;font-weight:400}
 small{color:var(--muted);font-size:13px}
 .muted,.hint{color:#626c72}
@@ -288,6 +289,19 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 input:not([type=checkbox]):not([type=radio]):not([type=file]),select{height:48px;min-height:48px;line-height:24px}
 .valuation-methods input[type=radio]{width:18px;height:18px;min-height:18px;padding:0}
 .valuation-downloads{margin-top:16px}.valuation-downloads h3{margin:0 0 8px;font-size:1.05rem}.valuation-downloads .actionbar{margin-top:0}
+.method-card,.basis-cards .method-card{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px 10px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+.method-card.selected{border-color:var(--brand);background:#f3faf7}
+.method-card input[type=radio]{grid-column:1;grid-row:1 / span 2;display:inline-block;width:18px;height:18px;min-width:18px;min-height:18px;margin:3px 0 0;padding:0;border:0}
+.method-card strong,.method-card span{grid-column:2}
+.basis-cards,.valuation-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:stretch}
+.basis-cards .method-card,.valuation-methods .method-card{margin-top:0;height:100%}
+.note-section{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:8px}
+.note-section h3{margin:0 0 10px}
+.note-section small{color:var(--muted,#52606d);font-weight:500}
+.appendix-row{margin:12px 0;padding:12px;border:1px solid #d5e2e6;border-radius:8px}
+.appendix-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.appendix-head input{flex:1;min-width:180px}
+.letter-preview{width:100%;min-height:640px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .valuation-downloads .actionbar button{display:inline-flex;align-items:center;gap:8px}
 .download-icon{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fee-document-list{list-style:none;margin:16px 0;padding:0;display:grid;gap:16px;max-width:42rem}
@@ -781,12 +795,19 @@ body{background:#f4f8f9}
 .guide code{background:#edf5f7;padding:2px 5px}
 .guide nav{display:flex;flex-wrap:wrap;gap:20px}
 .guide a{color:var(--brand)}
-.guide .flow{padding:20px;background:#e7f6f9;font-size:18px;line-height:1.8}
+.guide .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px 6px;margin:12px 0 20px;padding:16px;background:#e7f6f9;border:1px solid #c5dde3;border-radius:10px}
+.guide .flow-item{display:flex;align-items:center;gap:6px}
+.guide .flow-step{display:flex;align-items:center;justify-content:center;min-height:44px;max-width:220px;padding:8px 12px;background:#fff;border:1px solid #9fc0c8;border-radius:8px;color:#173d46;font-size:15px;line-height:1.35;text-align:center}
+.guide .flow-arrow{display:flex;align-items:center;justify-content:center;color:#005b66;font-size:18px;font-weight:700;padding:0 2px}
+.guide .flow-note{flex-basis:100%;margin:4px 0 0;color:#526970;font-size:14px;line-height:1.5}
 .guide .brand-image{max-width:500px;width:100%}
 @media(max-width:720px){
 .guide{margin:0;padding:22px}
 .guide h1{font-size:28px}
-
+.guide .flow{flex-direction:column;align-items:stretch}
+.guide .flow-item{flex-direction:column;align-items:stretch}
+.guide .flow-step{max-width:none}
+.guide .flow-arrow{transform:rotate(90deg);min-height:18px}
 }
 @media print{
 body{background:white}
@@ -794,6 +815,7 @@ body{background:white}
 .guide nav,.print-control{display:none}
 .guide section{break-inside:avoid}
 .guide h2{break-after:avoid}
+.guide .flow{break-inside:avoid}
 a{color:inherit}
 .guide td,.guide th{font-size:11pt}
 

@@ -25,6 +25,9 @@ def main():
             if self.path.startswith("/api/templates"):
                 from server.templates import handle
                 return handle(self)
+            if self.path.startswith("/api/valuation-"):
+                from server.valuation_notes import handle
+                return handle(self)
             if self.path.startswith("/api/"):
                 return Handler.do_GET(self)
             return SimpleHTTPRequestHandler.do_GET(self)
@@ -32,6 +35,9 @@ def main():
         def do_POST(self):
             if self.path.startswith("/api/templates"):
                 from server.templates import handle
+                return handle(self)
+            if self.path.startswith("/api/valuation-"):
+                from server.valuation_notes import handle
                 return handle(self)
             return Handler.do_POST(self)
 

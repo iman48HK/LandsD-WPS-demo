@@ -57,7 +57,56 @@ function migrate(data){
   row[action]=['applications','cases'].includes(resource.key)?action==='view'||(action==='add'?canRole(role,'intake'):action==='modify'?(canRole(role,'prepare')||(resource.key==='applications'&&role==='Intake Officer')):false):resource.key==='typeClassification'?canRole(role,'classify'):['users','workflow'].includes(resource.key)?canRole(role,'admin'):role==='Super Admin'||(role==='Local Admin'&&action==='view');
  }}}
  data.users.forEach(u=>refreshUser(data,u));rv.identifierRules ||= {prefix:'WPS-',year:true,digits:6,resetYear:false};rv.caseWorkflows ||= copy(data.workflows);if(rootFlow())rootFlow().migrate(data);rv.executionWorkflows ||= {};for(const d of Object.keys(data.workflows)){rv.executionWorkflows[d] ||= {};for(const type of ['STW','TW'])rv.executionWorkflows[d][type] ||= {version:1,active:true,lead:2,targetDays:5,steps:['Ready','Awaiting signed instrument','Executed','Monitoring','Closed'].map((name,i,all)=>({category:'Execution',name,days:5,handlersRoles:['Case Officer'],watchersRoles:[],handlers:[],watchers:[],next:i<all.length-1?[all[i+1]]:[]}))};}for(const c of data.cases)initialize(data,c);
+ data.users.forEach(u=>{if(!u.post){const rs=userRoles(u);u.post=rs.includes('Approving Officer')?'DLO':rs.includes('Review Officer')?'SES/SE':rs.includes('Case Officer')||rs.includes('Case Handler')?'ES/S':rs.includes('Case Assistant')?'ESG':'';}});
+ seedValuationCases(data);
  rv.version=1;data.schemaVersion=3;return data;
+}
+function repairValuationCase(record){
+ if(!record)return;
+ record.requirements ||= [];record.customFields ||= [];record.remarks ||= [];record.messages ||= [];record.emails ||= [];record.docs ||= [];
+ record.active ||= {};record.active.paymentNotes ||= {};
+ for(const key of ['waiver','administrative','deposit','registration','other'])record.active.paymentNotes[key] ||= {issueDate:'',dueDate:'',status:'Not issued'};
+}
+function seedValuationCases(data){
+ const demoIds=['DLO/ST CX3928','DLO/IS CX3916'];
+ if((data.valuationNoteSeed||0)>=2){
+  for(const record of data.cases)if(demoIds.includes(record.caseId)||['vn-t1-case','vn-t2-case','vn-t1-case-app','vn-t2-case-app','vn-fresh-case','vn-fresh-case-app','case:DLO/IS CX4001'].includes(record.id)||record.caseId==='DLO/IS CX4001')repairValuationCase(record);
+  return;
+ }
+ if(data.valuationNoteSeed===1){
+  for(const record of data.cases)if(demoIds.includes(record.caseId)||['vn-t1-case','vn-t2-case','vn-t1-case-app','vn-t2-case-app'].includes(record.id)||demoIds.some(id=>record.id==='case:'+id))repairValuationCase(record);
+ }
+ const api=noteApi();if(!api)return;
+ const samples=[
+  {id:'vn-t1-case',caseId:'DLO/ST CX3928',dlo:'Sha Tin',type:'TW',basis:'percentage',applicant:'Sample Education Limited',lot:'Portion of Kindergarten on Level 3, Sample Plaza',address:'Nos. 1–5 Estate Road, Sha Tin',area:140,use:'Tutorial / Education Centre',lease:'Kindergarten',status:'In Assessment'},
+  {id:'vn-t2-case',caseId:'DLO/IS CX3916',dlo:'Islands',type:'TW',basis:'before-after',applicant:'Sample Restaurant Limited',lot:'G/F, Lot No. 121 in D.D. 330',address:'10 Sample Road',area:53.5,use:'Restaurant Use',lease:'Private residential purposes',status:'In Assessment'},
+  {id:'vn-fresh-case',caseId:'DLO/IS CX4001',dlo:'Islands',type:'TW',basis:'',applicant:'Sample Fresh Valuation Limited',lot:'Shop 2, Sample Centre',address:'20 Sample Street',area:80,use:'Tutorial / Education Centre',lease:'Shop',status:'In Assessment'}
+ ];
+ for(const sample of samples){
+  if(data.cases.some(c=>c.caseId===sample.caseId||c.id===sample.id||c.id==='case:'+sample.caseId))continue;
+  const officer=eligible(data,sample.dlo,'Case Officer')[0],assistant=eligible(data,sample.dlo,'Case Assistant')[0],reviewer=eligible(data,sample.dlo,'Review Officer')[0],approver=eligible(data,sample.dlo,'Approving Officer')[0];
+  const applicationId=sample.id+'-app';
+  const application={id:applicationId,caseId:'',ref:'',kind:'application',dlo:sample.dlo,type:sample.type,applicant:sample.applicant,email:'valuation.demo@example.test',phone:'+852 2000 3900',lot:sample.lot,address:sample.address,area:sample.area,use:sample.use,lease:sample.lease,channel:'Paper form',received:'2026-12-01',receivedAt:'2026-12-01T02:00:00.000Z',status:'Converted to Cases',priority:'Normal',handlers:officer?[officer.id]:[],previous:[],due:'2027-01-16',checks:[true,true,true,true],docs:[],messages:[],emails:[],history:[{by:'Registry',text:'Valuation Note demo application converted.',time:now()}],application:{periodFrom:sample.basis==='percentage'?'2027-03-01':'2027-04-01',periodTo:sample.basis==='percentage'?'2030-02-28':'',lao002:{lotNo:sample.basis==='percentage'?'Sample Town Lot No. 100':'Lot No. 121 in D.D. 330',proposedUse:sample.use,propertyAddress1:sample.address,siteArea:sample.area,leaseRestriction:sample.lease}},active:{},requirements:[],customFields:[],remarks:[]};
+  const record={id:'case:'+sample.caseId,sourceApplicationId:applicationId,caseId:sample.caseId,ref:sample.caseId,kind:'case',dlo:sample.dlo,type:sample.type,applicant:sample.applicant,email:'valuation.demo@example.test',phone:'+852 2000 3900',lot:sample.lot,address:sample.address,area:sample.area,use:sample.use,lease:sample.lease,channel:'Paper form',received:'2026-12-01',receivedAt:'2026-12-01T02:00:00.000Z',status:sample.status,caseStatus:'Processing',priority:'Normal',handlers:officer?[officer.id]:[],previous:[],assignedBy:officer?.id||'',due:'2027-01-16',checks:[true,true,true,true],docs:[],messages:[],emails:[],history:[{by:'Registry',text:'Valuation Note demo case opened.',time:now()}],application:copy(application.application),active:{waiverNumber:sample.caseId.split(' ').at(-1),commencement:sample.basis==='percentage'?'2027-03-01':'2015-04-01',expiry:sample.basis==='percentage'?'2030-02-28':'',nextAmount:sample.basis==='before-after'?62400:0},feeAssessments:[],valuationNotes:[],packages:[],requirements:[],customFields:[],remarks:[],responsibility:{officer:officer?.id||'',approver:approver?.id||'',assistants:assistant?[assistant.id]:[],reviewers:reviewer?[reviewer.id]:[],segments:[]}};
+  data.cases.push(application);
+  initialize(data,application);
+  initialize(data,record);
+  if(sample.basis){
+  const fields=api.prefill(record,data,sample.basis,{});
+  if(sample.basis==='percentage')Object.assign(fields,{backgroundText:'Please refer to M.12 of the CX3928 Main File.',valuationDate:'2027-03-01',afterRate:400,priorCasesAnalysis:'Waiver fees for most tutorial school cases in the district were assessed at 10% of the existing rental value. The unit rates adopted in those cases were between $290/m² p.m. and $340/m² p.m.',fallbackReason:'The enhancement arising from the subject waiver could not be readily assessed by normal valuation methods.',rentSource:'extract of the tenancy agreement',rentEvidenceText:'the Subject Premises is under a 3-year tenancy from 1.3.2027 to 28.2.2030 (both days inclusive) at a fixed rent with no rent-free period.',existingRentPm:42350,crossCheckText:'The unit rates of $290/m² p.m. to $340/m² p.m. adopted in the recent approved waiver cases.',rateableValue:520000,rateableValueDate:'2026-04-01',beforeAnalysis:'Only two kindergarten rental comparables are available in the district, at $150/m² p.m. and $360/m² p.m. Both appear to be owner-occupied and may not reflect market rent.\nGiven the limited evidence and the wide spread of rents, it is considered that a “Before” unit rent could not be derived.',afterAnalysis:'Three rental comparables for tutorial school use in Sample Plaza range from $420/m² p.m. to $610/m² p.m., with an average of $505/m² p.m. All three are inside the shopping arcade, where pedestrian flow is higher than at the Subject Premises, so a downward adjustment is allowed.\nComparable No. T2 is considered the most relevant in terms of size and location. Its unit rental is $485/m² p.m. The RVD rental index decreased by 2.0% over the period, so a downward adjustment is allowed for the time factor.',lotDescription:'Sample Town Lot No. 100',subjectPremises:'Portion of Kindergarten on Level 3, Sample Plaza',propertyAddress:'Nos. 1–5 Estate Road, Sha Tin',delegatedAuthority:'DLO/ST',delegationRef:'RAM A2 para. 2.3',basisRef:'RAM D II para. 2.1(a)',valuationFileRef:'LD DLO/ST/CX 3928/VAL'});
+  else Object.assign(fields,{backgroundText:'The subject premises is restricted under Conditions of Grant No. 9001 dated 1.6.1980 for private residential purposes, copy at float.\nThe temporary waiver for restaurant use was approved at M.40 on 15.3.2015. The last waiver fee review, effective 1.4.2024, was approved at M.80 with Valuation Notes at F(60).\nA notification letter was issued on 1.10.2026 at F(75) advising the waiveree of the next review date of 1.4.2027. A waiver fee review is therefore required.',particularsSource:'NG 9001 and waiver letter dated 20.3.2015 at float',existingFeeAnnual:62400,existingFeeDate:'2024-04-01',existingFeeNote:'[approval minute at M.80 and valuation note at F(60) refer]',leaseRestriction:'Private residential purposes [SC(4) of NG 9001 refers]',waiverTerm:'1 year certain from 1.4.2015 and thereafter quarterly. [Clause (1) of waiver letter refers]',reviewClause:'The waiver fee may be revised by the Government on or after the expiry of every third year of the term, by giving not less than three calendar months’ prior notice. [Clause (10) of waiver letter refers]',siteConditions:'The Lot fronts Sample Road and is within a 5-minute walk of the ferry pier. The inspection on 1.12.2026 found no irregularity.',beforeUse:'Private residential use',afterUse:'Restaurant use',priorRatesText:'As sufficient rental transactions for both uses are available nearby, the unit rates adopted in this review rely mainly on the rental comparables.',priorAfterRate:290,priorBeforeRate:150,afterIndexChange:-6,beforeIndexChange:6,afterArea:48,afterAreaBasis:'IFA',afterRate:275,beforeArea:51,beforeAreaBasis:'SA',beforeRate:162,beforeAnalysis:'Six domestic comparables nearby fetched unit rentals from $140/m² (SA) p.m. to $190/m² (SA) p.m. between 3/2026 and 11/2026.\nComparable No. R3 is the most relevant, with a time-adjusted unit rental of $165/m² p.m. The subject site has better accessibility but less privacy.',afterAnalysis:'Eight G/F retail comparables nearby fetched unit rentals from $230/m² (IFA) p.m. to $380/m² (IFA) p.m. between 6/2025 and 11/2026.\nComparable No. S5 is closest to the subject site, with a time-adjusted unit rental of $280/m² p.m. The subject site is slightly less prominent.',calcNotes:'The internal floor area of 48 m² is based on RVD’s Rental Information System at F(30).\nThe saleable area of 51 m² is the total GFA of 53.5 m² less 2.5 m² for the common staircase, according to the floor plan at F(58).',untilNextReview:true,feeEffectiveDate:'2027-04-01',subjectPremises:'G/F',propertyAddress:'10 Sample Road',lotDescription:'Lot No. 121 in D.D. 330',delegatedAuthority:'DLO',delegationRef:'RAM Section A para. 2.3(a)',valuationFileRef:'DLO/IS CX 3916',valuationDate:'Current'});
+  fields.checkerId=assistant?.id||officer?.id||'';
+  const appendices=api.defaultAppendices(sample.basis).map(item=>({...item,file:{id:id(),name:item.title.replace(/[^\w]+/g,'-')+'.txt',sample:true,content:'data:text/plain;charset=utf-8,'+encodeURIComponent('WPS SAMPLE APPENDIX\n'+item.title+'\nSynthetic placeholder for prototype demonstration.')}}));
+  const suggested=api.suggestedCents(sample.basis,fields);
+  const fee={id:id(),version:1,caseId:sample.caseId,assessmentType:sample.basis==='percentage'?'initial':'periodic review',method:'Comparison',noteBasis:sample.basis,noteFields:fields,appendices,checkerId:fields.checkerId,untilNextReview:!!fields.untilNextReview,reason:fields.fallbackReason||fields.basisRef,basis:fields.basisRef,area:sample.area,useType:sample.use,periodFrom:fields.feeEffectiveDate,periodTo:sample.basis==='percentage'?'2030-02-28':'',rate:null,rateTableVersion:'',comparables:'',referenceCases:[],references:[],adjustments:'',concludedRate:null,rvdReference:'',afterRate:fields.afterRate,beforeRate:fields.beforeRate||null,referenceAmount:suggested,suggestedAmount:suggested,finalAmount:null,finalReason:'',finalDocument:null,finalDocuments:[],finalBy:'',finalAt:'',proposedFinalAmount:null,proposedFinalReason:'',proposedFinalDocuments:[],proposedFinalSource:'',proposedFinalBy:'',proposedFinalAt:'',finalApprovalStatus:'',finalApprovedBy:'',finalApprovedAt:'',finalReturnNote:'',assessedAmount:null,differenceNote:'',currency:'HKD',schedule:'lump sum',components:{administrative:0,waiver:suggested||0,registration:0,deposit:0,other:0},total:suggested||0,documents:[],status:'draft',by:officer?.id||'',at:now(),reviewer:'',approver:'',reviewedAt:'',approvedAt:'',offerLetterId:'',demandNoteId:''};
+  record.feeAssessments=[fee];
+  writeValuationNote(record,fee,{id:officer?.id||'seed'});
+  for(const item of appendices)record.docs.push({...item.file,kind:item.kind,type:'Valuation Documents',sourceType:'Valuation Documents',documentFamily:['Valuation Documents',1,item.kind,item.file.name].join('/'),scanState:'Demo clean',verified:true,assessmentVersion:1,appendixNumber:item.number,appendixTitle:item.title});
+  }
+  data.cases.push(record);
+ }
+ for(const record of data.cases)if(demoIds.includes(record.caseId)||['vn-t1-case','vn-t2-case','vn-t1-case-app','vn-t2-case-app'].includes(record.id))repairValuationCase(record);
+ data.valuationNoteSeed=2;
 }
 function rootFlow(){return (typeof window!=='undefined'&&window.WpsApplicationFlow)||(typeof globalThis!=='undefined'&&globalThis.WpsApplicationFlow)||null;}
 function live(c){return !!c?.caseId&&(['Approved','Approved - Offer Issued','Active','Renewal / Termination'].includes(c.status)||c.caseStatus==='Active'||c.caseStatus==='Completed'&&c.status==='Closed');}
@@ -111,8 +160,11 @@ const FEE_TYPES=['initial','periodic review','renewal','termination settlement']
 const FEE_RATE_TABLE={version:'WPS-RATE-2026',unit:'HKD per square metre per year',rates:{STW:12.5,TW:18}};
 const FEE_DIFF_THRESHOLD=100;
 function offerIssued(c){return (c.execution?.letters||[]).some(l=>l.kind==='Basic terms offer'&&l.issuedAt);}
+function noteApi(){return (typeof window!=='undefined'&&window.WpsValuationNote)||(typeof globalThis!=='undefined'&&globalThis.WpsValuationNote)||null;}
+function noteBasis(v){return v?.method==='Comparison'&&['before-after','percentage'].includes(v.noteBasis)?v.noteBasis:'';}
 function referenceFee(v){
- const area=Number(v?.area);if(!Number.isFinite(area)||area<=0||!v?.periodFrom||!v?.periodTo||v.periodTo<v.periodFrom)return null;
+ if(noteBasis(v)&&noteApi())return noteApi().suggestedCents(noteBasis(v),v.noteFields||v);
+ const area=Number(v?.area);if(!Number.isFinite(area)||area<=0||!v?.periodFrom||(!v?.untilNextReview&&!v?.periodTo)||(v.periodTo&&v.periodTo<v.periodFrom))return null;
  const raw=v.method==='Comparison'?v.concludedRate:v.rate;if(raw===''||raw==null)return null;const rate=Number(raw);if(!Number.isFinite(rate)||rate<0)return null;
  const days=Math.round((Date.parse(v.periodTo+'T00:00:00Z')-Date.parse(v.periodFrom+'T00:00:00Z'))/86400000)+1;
  if(!Number.isFinite(days)||days<=0)return null;
@@ -129,7 +181,11 @@ function feeMoney(cents){return cents==null?'Not recorded':'HKD '+(Number(cents)
 function suggestedAmount(f){if(!f)return null;if(f.suggestedAmount!=null)return f.suggestedAmount;if(f.referenceAmount!=null)return f.referenceAmount;return null;}
 function finalAmount(f){if(!f)return null;if(f.finalAmount!=null)return f.finalAmount;return null;}
 function recordedWaiver(f){const final=finalAmount(f);if(final!=null)return final;const suggested=suggestedAmount(f);if(suggested!=null)return suggested;return f?.assessedAmount??f?.components?.waiver??null;}
-function canRecordFinal(u,c){return !!enabled(u)&&!!c?.caseId&&office(u,c.dlo)&&userRoles(u).some(r=>['Review Officer','Approving Officer'].includes(r))&&!['Completed','Rejected','Withdrawn','Cancelled'].includes(c.caseStatus)&&!['Rejected','Withdrawn','Cancelled'].includes(c.status);}
+function caseOpenForFinal(c){return !!c?.caseId&&!['Completed','Rejected','Withdrawn','Cancelled'].includes(c.caseStatus)&&!['Rejected','Withdrawn','Cancelled'].includes(c.status);}
+function canRecordFinal(u,c){return !!enabled(u)&&caseOpenForFinal(c)&&office(u,c.dlo)&&userRoles(u).some(r=>['Review Officer','Approving Officer'].includes(r));}
+function canProposeFinal(u,c){return can(u,'assess',c)&&caseOpenForFinal(c)&&userRoles(u).some(r=>['Case Assistant','Case Officer','Local Admin','Super Admin'].includes(r));}
+function canEditFinal(u,c){return canProposeFinal(u,c)||canRecordFinal(u,c);}
+function canApproveFinal(u,c){const row=c?.feeAssessments?.at(-1);return canRecordFinal(u,c)&&row?.proposedFinalAmount!=null&&row.finalApprovalStatus==='pending'&&row.proposedFinalBy!==u.id;}
 function normalizeAssessment(c,f){
  if(!f)return f;
  if(f.suggestedAmount==null&&f.referenceAmount!=null)f.suggestedAmount=f.referenceAmount;
@@ -143,26 +199,32 @@ function normalizeAssessment(c,f){
 function feeReady(c){
  const f=c.feeAssessments?.at(-1);if(!f)return 'Record a fee assessment first.';
  if(!FEE_METHODS.includes(f.method))return 'Record a fee assessment using Standard Rate, Comparison, or Other.';
- if(!f.periodFrom||!f.periodTo)return 'Record the effective period.';
- if(!(c.valuationNotes||[]).some(n=>n.assessmentId===f.id))return 'Generate and attach the Fee Valuation Note for this assessment.';
- if(['Comparison','Other'].includes(f.method)&&!String(f.reason||'').trim())return 'Record the justification for the '+f.method+' method.';
+ if(!f.periodFrom||(!f.untilNextReview&&!f.periodTo))return 'Record the effective period.';
+ if(noteBasis(f)){const missing=noteApi()?.readyMessage(c,f);if(missing)return missing;}
+ else if(!(c.valuationNotes||[]).some(n=>n.assessmentId===f.id))return 'Generate and attach the Fee Valuation Note for this assessment.';
+ if(f.method==='Other'&&!String(f.reason||'').trim())return 'Record the justification for the Other method.';
+ if(f.method==='Comparison'&&!noteBasis(f)&&!String(f.reason||'').trim())return 'Record the justification for the Comparison method.';
  if(f.method==='Other'&&!(f.documents||[]).length)return 'Attach at least one supporting document for the Other method.';
- if(f.method==='Comparison'){const missing=comparisonReady(f);if(missing)return missing;}
- if(f.method==='Comparison'&&!String(f.rvdReference||'').trim()&&!(f.documents||[]).some(d=>d.kind==='RVD reference'))return 'Attach the RVD fee reference for the Comparison method.';
- if(finalAmount(f)==null)return 'Record the senior officer final valuation.';
- if((suggestedAmount(f)==null||suggestedAmount(f)!==finalAmount(f))&&!String(f.finalReason||'').trim()&&!f.finalDocument)return 'Record a reason or supporting document for the final valuation.';
+ if(f.method==='Comparison'&&!noteBasis(f)){const missing=comparisonReady(f);if(missing)return missing;}
+ if(f.method==='Comparison'&&!noteBasis(f)&&!String(f.rvdReference||'').trim()&&!(f.documents||[]).some(d=>d.kind==='RVD reference'))return 'Attach the RVD fee reference for the Comparison method.';
+ if(finalAmount(f)==null){
+  if(f.finalApprovalStatus==='pending')return 'The final valuation is awaiting senior approval.';
+  if(f.finalApprovalStatus==='returned')return 'Revise the returned final valuation.';
+  return 'Record the final valuation for senior approval.';
+ }
+ if((suggestedAmount(f)==null||suggestedAmount(f)!==finalAmount(f))&&!String(f.finalReason||'').trim()&&!f.finalDocument&&!(f.finalDocuments||[]).length)return 'Record a reason or supporting document for the final valuation.';
  return '';
 }
 function valuationNoteLines(c,row,part){
  const suggested=suggestedAmount(row),final=finalAmount(row);
  const head=['Fee Valuation Note','Unsigned demonstration note. This is not an official valuation.','Case: '+(c.caseId||c.id),'Applicant: '+(c.applicant||''),'Lot: '+(c.lot||''),'Assessment version: '+row.version,'Assessment type: '+row.assessmentType,'Method: '+row.method];
  if(part==='appendix')return ['Fee Valuation Note appendix','Case: '+(c.caseId||c.id),'Assessment version: '+row.version,'Lot area (m²): '+row.area,'Use type: '+row.useType,'Waiver period: '+row.periodFrom+' to '+row.periodTo,'Rate applied: '+(row.concludedRate??row.rate??'—'),'Rate table version: '+(row.rateTableVersion||'—'),'Reference cases: '+((row.referenceCases||[]).map(item=>item.caseId).join(', ')||'—'),'Other references: '+((row.references||[]).map(item=>[item.source,item.link,item.name,item.description].filter(Boolean).join(' · ')).join('; ')||row.comparables||'—'),'Adjustments: '+(row.adjustments||'—'),'Concluded rate: '+(row.concludedRate||'—'),'RVD reference: '+(row.rvdReference||'—'),'Suggested fee (HKD): '+(suggested==null?'Not calculated':(suggested/100).toFixed(2)),'Final fee (HKD): '+(final==null?'Not recorded':(final/100).toFixed(2)),'Final valuation reason: '+(row.finalReason||'None'),'Final supporting document: '+(row.finalDocument?.name||'None')+(row.finalDocument?.description?' · '+row.finalDocument.description:''),'Payment schedule: '+row.schedule,...(row.documents||[]).map(d=>d.kind+': '+d.name+(d.description?' · '+d.description:''))];
- return [...head,'Reason: '+(row.reason||'—'),'Basis: '+(row.basis||'—'),'Suggested fee: '+feeMoney(suggested)+' (reference only)','Final fee: '+feeMoney(final),'Effective period: '+row.periodFrom+' to '+row.periodTo,'Assessor: '+(row.by||''),'Final valuation: '+(row.finalBy||'Not recorded'),'Status: '+(final==null?'Suggested':(row.status||'Final recorded')),'The WPS calculation is a reference only. The final valuation is recorded by a senior officer.'];
+ return [...head,'Reason: '+(row.reason||'—'),'Basis: '+(row.basis||'—'),'Suggested fee: '+feeMoney(suggested)+' (reference only)','Final fee: '+feeMoney(final),'Effective period: '+row.periodFrom+' to '+row.periodTo,'Assessor: '+(row.by||''),'Final valuation: '+(row.finalBy||'Not recorded'),'Senior approval: '+(row.finalApprovedBy||'Not recorded'),'Status: '+(final==null?(row.finalApprovalStatus==='pending'?'Awaiting senior approval':'Suggested'):(row.status||'Final recorded')),'The WPS calculation is a reference only. The handling officer proposes the final valuation and a senior officer approves it.'];
 }
 function seniorFeeRank(u){return userRoles(u).some(r=>['Review Officer','Approving Officer'].includes(r));}
 function writeValuationNote(c,row,u){
  c.valuationNotes ||= [];
- const note={id:id(),assessmentId:row.id,assessmentVersion:row.version,method:row.method,note:valuationNoteLines(c,row,'body').join('\n'),body:valuationNoteLines(c,row,'body'),appendixLines:valuationNoteLines(c,row,'appendix'),generated:true,by:u.id,at:now()};
+ const note={id:id(),assessmentId:row.id,assessmentVersion:row.version,method:row.method,noteBasis:row.noteBasis||'',template:row.noteBasis==='percentage'?'T1':row.noteBasis==='before-after'?'T2':'',note:valuationNoteLines(c,row,'body').join('\n'),body:valuationNoteLines(c,row,'body'),appendixLines:valuationNoteLines(c,row,'appendix'),generated:true,by:u.id,at:now()};
  c.valuationNotes.push(note);row.valuationNoteId=note.id;return note;
 }
 function assess(u,c,v){
@@ -172,17 +234,19 @@ function assess(u,c,v){
  if(locked&&type==='initial')throw Error('The issued assessment is locked. Record a new fee review, renewal, or termination settlement version.');
  if(!locked&&c.packages.at(-1)?.state==='Submitted')throw Error('Return or decide the submitted package before recording a new assessment version.');
  if(!FEE_METHODS.includes(v.method))throw Error('Select Standard Rate, Comparison, or Other.');
- if(['Comparison','Other'].includes(v.method)&&!String(v.reason||'').trim())throw Error('Record the reason for the '+v.method+' method.');
- if(!String(v.basis||'').trim())throw Error('Record the fee basis and evidence reference.');
- const area=Number(v.area||c.area);if(!Number.isFinite(area)||area<=0)throw Error('Enter the lot area.');
- calendar(v.periodFrom,0);calendar(v.periodTo,0);if(v.periodTo<v.periodFrom)throw Error('The waiver period end must not precede the start.');
+ const basis=noteBasis(v);
+ if(!basis&&['Comparison','Other'].includes(v.method)&&!String(v.reason||'').trim())throw Error('Record the reason for the '+v.method+' method.');
+ if(!basis&&!String(v.basis||'').trim())throw Error('Record the fee basis and evidence reference.');
+ if(basis&&!String(v.basis||v.noteFields?.basisRef||'').trim())v.basis=v.noteFields?.basisRef||'Valuation Note template';
+ const area=Number(v.area||v.noteFields?.waiverArea||c.area);if(!Number.isFinite(area)||area<=0)throw Error('Enter the lot area.');
+ calendar(v.periodFrom,0);if(v.untilNextReview||v.noteFields?.untilNextReview){v.periodTo=v.periodTo||'';}else{calendar(v.periodTo,0);if(v.periodTo<v.periodFrom)throw Error('The waiver period end must not precede the start.');}
  const useType=String(v.useType||c.use||'').trim();if(!useType)throw Error('Enter the use type.');
  let rate=v.rate,rateTableVersion=String(v.rateTableVersion||'').trim();
  if(v.method==='Standard Rate'){if(rate===''||rate==null)rate=String(FEE_RATE_TABLE.rates[c.type]??'');rateTableVersion=rateTableVersion||FEE_RATE_TABLE.version;if(rate===''||!Number.isFinite(Number(rate))||Number(rate)<0)throw Error('Enter the standard rate.');if(!rateTableVersion)throw Error('Record the rate table version.');}
  if(v.method==='Other'&&rate!==''&&rate!=null&&(!Number.isFinite(Number(rate))||Number(rate)<0))throw Error('Enter the rate applied.');
  const referenceCases=v.method==='Comparison'?(v.referenceCases||[]).map(item=>({id:String(item.id||''),caseId:String(item.caseId||'').slice(0,80),applicant:String(item.applicant||'').slice(0,160),lot:String(item.lot||'').slice(0,200),dlo:String(item.dlo||'').slice(0,80),source:String(item.source||'').slice(0,40)})).filter(item=>item.id&&item.caseId):[];
  const references=v.method==='Comparison'?(v.references||[]).map(item=>({id:item.id||id(),source:String(item.source||'').trim().slice(0,300),link:String(item.link||'').trim().slice(0,500),name:String(item.name||'').slice(0,160),content:item.content||'',description:String(item.description||'').trim().slice(0,300)})):[];
- if(v.method==='Comparison'){
+ if(v.method==='Comparison'&&!basis){
   if(!Number.isFinite(Number(v.concludedRate))||Number(v.concludedRate)<0)throw Error('Record the concluded rate.');
   if(!referenceCases.length&&!references.length)throw Error('Record at least one reference case or other reference.');
   if(references.some(item=>!item.source))throw Error('Record the source of information for each other reference.');
@@ -197,13 +261,16 @@ function assess(u,c,v){
  });
  const methodDocs={ 'Standard Rate':['Rate table extract','Applicant fee submission','Supporting document'], Comparison:['RVD reference'], Other:['Applicant fee submission','Supporting document'] }[v.method]||[];
  const documents=[...(v.documents||[]).filter(d=>methodDocs.includes(d.kind||'Supporting document')),...referenceFiles].map(d=>({id:d.id||id(),kind:String(d.kind||'Supporting document').slice(0,60),name:String(d.name||'').slice(0,160),content:d.content,description:String(d.description||'').trim().slice(0,300)}));
- if(documents.some(d=>!d.name||typeof d.content!=='string'))throw Error('Each supporting document needs a file.');
+ if(documents.some(d=>!d.name||(typeof d.content!=='string'&&!d.fileId)))throw Error('Each supporting document needs a file.');
  if(v.method==='Other'&&!documents.length)throw Error('Attach at least one supporting document for the Other method.');
- if(v.method==='Comparison'&&!String(v.rvdReference||'').trim()&&!documents.some(d=>d.kind==='RVD reference'))throw Error('Attach the RVD fee reference for the Comparison method.');
- const comparables=v.method==='Comparison'?[referenceCases.map(item=>item.caseId).join(', '),savedReferences.map(item=>[item.source,item.link,item.name].filter(Boolean).join(' · ')).join('; ')].filter(Boolean).join(' | '):'';
- const referenceAmount=referenceFee({...v,area,rate}),suggested=referenceAmount;
+ if(v.method==='Comparison'&&!basis&&!String(v.rvdReference||'').trim()&&!documents.some(d=>d.kind==='RVD reference'))throw Error('Attach the RVD fee reference for the Comparison method.');
+ const noteFields=basis?copy(v.noteFields||{}):null;
+ if(noteFields){noteFields.waiverArea=noteFields.waiverArea||area;noteFields.waiverUse=noteFields.waiverUse||useType;noteFields.feeEffectiveDate=noteFields.feeEffectiveDate||v.periodFrom;noteFields.untilNextReview=!!(v.untilNextReview||noteFields.untilNextReview);noteFields.checkerId=noteFields.checkerId||v.checkerId||'';}
+ const appendices=basis?(v.appendices||noteApi()?.defaultAppendices(basis)||[]):[];
+ const comparables=v.method==='Comparison'&&!basis?[referenceCases.map(item=>item.caseId).join(', '),savedReferences.map(item=>[item.source,item.link,item.name].filter(Boolean).join(' · ')).join('; ')].filter(Boolean).join(' | '):'';
+ const referenceAmount=referenceFee({...v,area,rate,noteBasis:basis,noteFields}),suggested=referenceAmount;
  const components={};for(const k of ['administrative','waiver','registration','deposit','other'])components[k]=k==='waiver'?(suggested??0):money(v[k]||0);
- const fields={assessmentType:type,method:v.method,reason:v.method==='Standard Rate'?'':String(v.reason||'').trim(),basis:v.basis.trim(),area,useType,periodFrom:v.periodFrom,periodTo:v.periodTo,rate:v.method==='Comparison'?null:(rate===''||rate==null?null:Number(rate)),rateTableVersion:v.method==='Standard Rate'?rateTableVersion:'',comparables,referenceCases,references:savedReferences,adjustments:v.method==='Comparison'?String(v.adjustments||'').trim():'',concludedRate:v.method==='Comparison'?Number(v.concludedRate):null,rvdReference:v.method==='Comparison'?String(v.rvdReference||'').trim():'',referenceAmount,suggestedAmount:suggested,finalAmount:null,finalReason:'',finalDocument:null,finalBy:'',finalAt:'',assessedAmount:null,differenceNote:'',currency:'HKD',schedule:v.schedule==='recurring'?'recurring':'lump sum',components,total:Object.values(components).reduce((a,b)=>a+b,0),documents,status:'draft',by:u.id,at:now(),reviewer:'',approver:'',reviewedAt:'',approvedAt:''};
+ const fields={assessmentType:type,method:v.method,noteBasis:basis,noteFields,appendices,checkerId:noteFields?.checkerId||'',untilNextReview:!!(v.untilNextReview||noteFields?.untilNextReview),reason:v.method==='Standard Rate'?'':String(v.reason||noteFields?.fallbackReason||noteFields?.basisRef||'').trim(),basis:String(v.basis||noteFields?.basisRef||'').trim(),area,useType,periodFrom:v.periodFrom,periodTo:v.periodTo,rate:v.method==='Comparison'?null:(rate===''||rate==null?null:Number(rate)),rateTableVersion:v.method==='Standard Rate'?rateTableVersion:'',comparables,referenceCases:basis?[]:referenceCases,references:basis?[]:savedReferences,adjustments:v.method==='Comparison'&&!basis?String(v.adjustments||'').trim():'',concludedRate:v.method==='Comparison'&&!basis?Number(v.concludedRate):null,rvdReference:v.method==='Comparison'&&!basis?String(v.rvdReference||'').trim():'',afterRate:noteFields?.afterRate??null,beforeRate:noteFields?.beforeRate??null,referenceAmount,suggestedAmount:suggested,finalAmount:null,finalReason:'',finalDocument:null,finalDocuments:[],finalBy:'',finalAt:'',proposedFinalAmount:null,proposedFinalReason:'',proposedFinalDocuments:[],proposedFinalSource:'',proposedFinalBy:'',proposedFinalAt:'',finalApprovalStatus:'',finalApprovedBy:'',finalApprovedAt:'',finalReturnNote:'',assessedAmount:null,differenceNote:'',currency:'HKD',schedule:v.schedule==='recurring'?'recurring':'lump sum',components,total:Object.values(components).reduce((a,b)=>a+b,0),documents,status:'draft',by:u.id,at:now(),reviewer:'',approver:'',reviewedAt:'',approvedAt:''};
  const current=c.feeAssessments.at(-1);
  const revise=!!(current&&current.status!=='superseded'&&finalAmount(current)==null&&(!locked||current.assessmentType!=='initial'));
  let row;
@@ -221,19 +288,48 @@ function assess(u,c,v){
  if(!locked)invalidate(c,revise?'Suggested valuation revised':'Suggested valuation saved');touch(c,revise?'Suggested valuation revised':'Suggested valuation saved',u);return row;
 }
 function recordFinalValuation(u,c,v){
- if(!canRecordFinal(u,c))throw Error('A Review Officer or Approving Officer records the final valuation.');
+ if(!canEditFinal(u,c))throw Error('A Case Assistant, Case Officer, Review Officer or Approving Officer records the final valuation.');
  if(c.packages.at(-1)?.state==='Submitted')throw Error('Return or decide the submitted package before recording the final valuation.');
  const row=c.feeAssessments?.at(-1);if(!row||row.status==='superseded')throw Error('Save a suggested valuation first.');
  if(offerIssued(c)&&finalAmount(row)!=null)throw Error('The issued final valuation is locked. Save a new fee review version first.');
- const amount=money(v.amount),reason=String(v.reason||'').trim(),document=v.document||null;
- if(document&&(!document.name||typeof document.content!=='string'))throw Error('The supporting document needs a file.');
- const suggested=suggestedAmount(row);
- if((suggested==null||suggested!==amount)&&!reason&&!document)throw Error('Record a reason or attach a supporting document for the final valuation.');
- const components={...(row.components||{}),waiver:amount};
- row.finalAmount=amount;row.assessedAmount=amount;row.finalReason=reason;row.finalDocument=document?{id:document.id||id(),kind:'Senior supporting document',name:String(document.name).slice(0,160),content:document.content,description:String(document.description||'').trim().slice(0,300)}:null;row.finalBy=u.id;row.finalAt=now();row.components=components;row.total=Object.values(components).reduce((sum,value)=>sum+(Number(value)||0),0);row.differenceNote=reason;row.status=row.status==='superseded'?'superseded':'draft';
- if(row.finalDocument&&!(row.documents||[]).some(item=>item.id===row.finalDocument.id)){row.documents=[...(row.documents||[]),row.finalDocument];}
+ const suggested=suggestedAmount(row),source=v.source==='suggested'?'suggested':'other';
+ if(source==='suggested'&&suggested==null)throw Error('No suggested result is available. Enter another amount.');
+ const amount=source==='suggested'?suggested:money(v.amount),reason=String(v.reason||'').trim();
+ const incoming=(v.documents||[]).map(document=>({id:document.id||id(),kind:'Final valuation attachment',name:String(document.name||'').slice(0,160),content:document.content,description:String(document.description||'').trim().slice(0,300)}));
+ if(incoming.some(document=>!document.name||typeof document.content!=='string'))throw Error('Each supporting document needs a file.');
+ const documents=incoming.length?incoming:(row.finalApprovalStatus==='pending'?(row.proposedFinalDocuments||[]):(row.finalDocuments||row.proposedFinalDocuments||[]));
+ if((suggested==null||suggested!==amount)&&!reason&&!documents.length)throw Error('Record a reason or attach a supporting document when entering another amount.');
+ row.proposedFinalAmount=amount;row.proposedFinalReason=reason;row.proposedFinalDocuments=documents;row.proposedFinalSource=source;row.proposedFinalBy=u.id;row.proposedFinalAt=now();row.finalReturnNote='';
+ if(canRecordFinal(u,c)){
+  const components={...(row.components||{}),waiver:amount};
+  row.finalAmount=amount;row.assessedAmount=amount;row.finalReason=reason;row.finalDocuments=documents;row.finalDocument=documents[0]||null;row.finalBy=u.id;row.finalAt=now();row.finalApprovalStatus='approved';row.finalApprovedBy=u.id;row.finalApprovedAt=now();row.components=components;row.total=Object.values(components).reduce((sum,value)=>sum+(Number(value)||0),0);row.differenceNote=reason;row.status=row.status==='superseded'?'superseded':'draft';
+  for(const document of documents)if(!(row.documents||[]).some(item=>item.id===document.id))row.documents=[...(row.documents||[]),document];
+  writeValuationNote(c,row,u);
+  if(!offerIssued(c))invalidate(c,'Final valuation saved');touch(c,'Final valuation saved',u);return row;
+ }
+ row.finalApprovalStatus='pending';row.finalApprovedBy='';row.finalApprovedAt='';
+ row.finalAmount=null;row.assessedAmount=null;row.finalReason='';row.finalDocument=null;row.finalDocuments=[];row.finalBy='';row.finalAt='';
  writeValuationNote(c,row,u);
- if(!offerIssued(c))invalidate(c,'Final valuation recorded');touch(c,'Final valuation recorded',u);return row;
+ if(!offerIssued(c))invalidate(c,'Final valuation submitted for senior approval');touch(c,'Final valuation submitted for senior approval',u);return row;
+}
+function approveFinalValuation(u,c){
+ if(!canApproveFinal(u,c))throw Error('A Review Officer or Approving Officer approves the proposed final valuation.');
+ if(c.packages.at(-1)?.state==='Submitted')throw Error('Return or decide the submitted package before approving the final valuation.');
+ const row=c.feeAssessments.at(-1);
+ if(offerIssued(c)&&finalAmount(row)!=null)throw Error('The issued final valuation is locked. Save a new fee review version first.');
+ const amount=row.proposedFinalAmount,reason=String(row.proposedFinalReason||'').trim(),documents=row.proposedFinalDocuments||[];
+ const components={...(row.components||{}),waiver:amount};
+ row.finalAmount=amount;row.assessedAmount=amount;row.finalReason=reason;row.finalDocuments=documents;row.finalDocument=documents[0]||null;row.finalBy=row.proposedFinalBy;row.finalAt=row.proposedFinalAt;row.finalApprovalStatus='approved';row.finalApprovedBy=u.id;row.finalApprovedAt=now();row.components=components;row.total=Object.values(components).reduce((sum,value)=>sum+(Number(value)||0),0);row.differenceNote=reason;row.status=row.status==='superseded'?'superseded':'draft';
+ for(const document of documents)if(!(row.documents||[]).some(item=>item.id===document.id))row.documents=[...(row.documents||[]),document];
+ writeValuationNote(c,row,u);
+ if(!offerIssued(c))invalidate(c,'Final valuation approved');touch(c,'Final valuation approved',u);return row;
+}
+function returnFinalValuation(u,c,note){
+ if(!canApproveFinal(u,c))throw Error('A Review Officer or Approving Officer returns the proposed final valuation.');
+ if(!String(note||'').trim())throw Error('Enter a return note.');
+ const row=c.feeAssessments.at(-1);
+ row.finalApprovalStatus='returned';row.finalReturnNote=String(note).trim();
+ touch(c,'Final valuation returned',u);return row;
 }
 function reviewAssessment(data,u,c,decision,note){
  if(!offerIssued(c))throw Error('Use the approval package until the offer is issued.');
@@ -322,6 +418,6 @@ function executionStep(data,u,c,to,note){
  if(to==='Closed')throw Error('Closure requires the separate lifecycle request and approval process.');
  c.execution=e;e.route=r;const at=now();r.history.push({from:r.state,to,note:note.trim(),by:u.id,at});r.state=to;r.due=calendar(at.slice(0,10),Number(r.workflow.steps.find(s=>s.name===to).days));touch(c,'Execution route: '+to,u);return r;
 }
-const api={roles,aliases,grants,copy,id,now,userRoles,enabled,global,office,refreshUser,can,read,migrate,initialize,eligible,actsFor,calendar,today,calendarDiff,latest,money,touch,registerDocument,assign,invalidate,transfer,assess,recordFinalValuation,reviewAssessment,linkFeeDocument,submit,decide,approved,live,offerIssued,referenceFee,feeReady,valuationNoteLines,seniorFeeRank,canRecordFinal,suggestedAmount,finalAmount,recordedWaiver,feeMoney,FEE_METHODS,FEE_TYPES,FEE_RATE_TABLE,FEE_DIFF_THRESHOLD,requestFeeException,decideFeeException,proposeRate,decideRate,acceptRate,material,library,adapter,validateExecutionFlow,executionStep};
+const api={roles,aliases,grants,copy,id,now,userRoles,enabled,global,office,refreshUser,can,read,migrate,initialize,eligible,actsFor,calendar,today,calendarDiff,latest,money,touch,registerDocument,assign,invalidate,transfer,assess,recordFinalValuation,approveFinalValuation,returnFinalValuation,reviewAssessment,linkFeeDocument,submit,decide,approved,live,offerIssued,referenceFee,feeReady,valuationNoteLines,seniorFeeRank,canRecordFinal,canProposeFinal,canEditFinal,canApproveFinal,suggestedAmount,finalAmount,recordedWaiver,feeMoney,noteBasis,FEE_METHODS,FEE_TYPES,FEE_RATE_TABLE,FEE_DIFF_THRESHOLD,requestFeeException,decideFeeException,proposeRate,decideRate,acceptRate,material,library,adapter,validateExecutionFlow,executionStep};
 if(typeof module!=='undefined')module.exports=api;else root.WpsRevamp=api;
 })(typeof window==='undefined'?globalThis:window);
